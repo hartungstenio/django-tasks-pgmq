@@ -1,43 +1,38 @@
-# Project Guidelines
+# Agent instructions
 
-## Project Structure
+Follow [CONTRIBUTING.md](CONTRIBUTING.md). In addition:
 
-- Library code lives in `src/django_tasks_pgmq/`.
-- Tests live in `tests/` and use the Django project in `tests/testapp/`.
-- The testapp requires a running PostgreSQL instance with the PGMQ extension installed.
-
-## Development Commands
-
-- Run focused tests with `hatch run pytest tests/<test_file>.py`.
-- Run the full test suite with `hatch run pytest tests/`.
-- Run the full test matrix (all Python × Django version combinations) with `hatch test`.
-- Run strict type checks with `hatch check types` (runs both Pyrefly and mypy).
-- Run linting and code quality checks with `hatch check code`.
-- Verify and apply formatting with `hatch check fmt`.
-
-## Python and Django Conventions
-
-- Support Python 3.12+ and Django 6.0/6.1 as declared in `pyproject.toml`.
-- Preserve strict typing and existing type annotations; production code is checked with both mypy and Pyrefly.
-- Follow the existing Ruff configuration, including a 120-character line limit and PEP 257 docstring style.
-- There are no custom Django settings beyond `TASKS`; do not introduce any.
-
-## Backend Implementation
-
-- The PGMQ backend lives in `src/django_tasks_pgmq/backend.py` and implements the `django_tasks.backends.base.BaseTaskBackend` interface.
-- Database connection is obtained through Django's standard connection handling — never open raw psycopg connections directly.
-- PGMQ queue names should be derived from the `QUEUES` setting in the `TASKS` configuration.
-
-## Testing Expectations
-
-- Integration tests require a real PostgreSQL database with `pgmq` extension; do not mock the database layer.
-- Add or update focused tests for every behavior change.
-- Group tests for a class in a single `Test<Name>` class; prefix each test method with `test_`.
-- Run the focused test file first, then the full suite before finishing.
-
-## Change Scope
-
+- Leave unrelated changes in the working tree untouched.
 - Keep changes minimal and consistent with neighboring code.
-- Use Conventional Commits for commit messages: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, or `chore:`.
-- Update `README.md` when a change affects documented behavior, public APIs, installation, or usage examples.
-- Update `CHANGELOG.md` for every user-visible change under the `[Unreleased]` section before finishing. Follow the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format using the labels `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, or `Security`.
+- Update `src/django_tasks_pgmq/.agents/skills/django-tasks-pgmq/SKILL.md` whenever a
+  change affects how users integrate or use the library, including public APIs,
+  configuration, and recommended usage.
+- When a change requires users to change their code or settings to keep working, now
+  or once a deprecation is removed, such as a removed, reworked or deprecated public
+  API or setting, update the upgrade skill in
+  `src/django_tasks_pgmq/.agents/skills/django-tasks-pgmq-upgrade/SKILL.md`,
+  creating it if it does not exist yet. Under a section for the release that
+  introduces the change (`Unreleased` until it is published), describe how to find
+  the affected code in the user's project and how to rewrite it, with before and
+  after examples. Keep the usage skill describing only the current behavior.
+- Run the focused test file first. Before finishing, run `hatch test --all` and every
+  check in CONTRIBUTING.md, and report any failure instead of declaring the work done.
+- Before committing, have the `code-reviewer` subagent (`.agents/agents/code-reviewer.md`)
+  review the change, and fix or report what it finds.
+- Release a new version following `.agents/skills/release/SKILL.md`.
+- Prefix commit messages with the emoji for the type of change, e.g.
+  `🐛 acknowledge a PGMQ message only after the task finishes`. Never use Conventional
+  Commits prefixes such as `feat:` or `fix:`.
+
+  | Emoji | Type |
+  |:--|:--|
+  | ✨ | feat |
+  | 🐛 | fix |
+  | 📝 | docs |
+  | 🎨 | style |
+  | ♻️ | refactor |
+  | ⚡ | perf |
+  | ✅ | test |
+  | 📦 | build |
+  | 👷 | ci |
+  | 🔧 | chore |

@@ -79,6 +79,9 @@ requires-hatch = ">=1.18.0"
 [tool.hatch.version]
 source = "vcs"
 
+[tool.hatch.build.targets.sdist]
+exclude = ["/.agents", "/.claude", "/.github"]
+
 [[tool.hatch.envs.all.matrix]]
 python = ["3.12", "3.13", "3.14"]
 
